@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catatan Keuangan Harian</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+    <style>
+        :root {
+            --primary: #16a34a;
+            --primary-dark: #15803d;
+            --primary-soft: #dcfce7;
+            --bg: #f4f8f5;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --income: #16a34a;
+            --expense: #dc2626;
+            --border: #e5e7eb;
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        header {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 14px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+            margin: 0;
+            color: var(--primary-dark);
+        }
+
+        .controls {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        input,
+        select,
+        button {
+            font: inherit;
+        }
+
+        input[type="month"],
+        input[type="date"],
+        input[type="text"],
+        input[type="number"],
+        input[type="password"],
+        input[type="url"],
+        select {
+            padding: 8px 10px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: #fff;
+            width: 100%;
+        }
+
+        input:focus,
+        select:focus {
+            outline: 2px solid var(--primary-soft);
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--primary);
+            background: var(--primary);
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-ghost {
+            background: #fff;
+            color: var(--primary-dark);
+        }
+
+        .btn-ghost:hover {
+            background: var(--primary-soft);
+        }
+
+        .btn-danger {
+            background: #fff;
+            color: var(--expense);
+            border-color: #fecaca;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger:hover {
+            background: #fef2f2;
+        }
+
+        main {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+        }
+
+        .card.expense {
+            border-left-color: var(--expense);
+        }
+
+        .card.balance {
+            border-left-color: #0d9488;
+        }
+
+        .card .label {
+            font-size: 0.8rem;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .card .value {
+            font-size: 1.35rem;
+            font-weight: 600;
+            margin: 6px 0 2px;
+        }
+
+        .card .sub {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1.4fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 800px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 18px;
+        }
+
+        .panel h2 {
+            font-size: 1rem;
+            margin: 0 0 14px;
+            color: var(--primary-dark);
+        }
+
+        .toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .toggle label {
+            flex: 1;
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .toggle input {
+            display: none;
+        }
+
+        .toggle input:checked+span {
+            font-weight: 600;
+        }
+
+        .toggle label:has(input:checked) {
+            background: var(--primary-soft);
+            border-color: var(--primary);
+            color: var(--primary-dark);
+        }
+
+        form .field {
+            margin-bottom: 12px;
+        }
+
+        form label.lbl {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th,
+        td {
+            padding: 10px 8px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        td.num {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+        }
+
+        .tag.in {
+            background: var(--primary-soft);
+            color: var(--primary-dark);
+        }
+
+        .tag.out {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            padding: 24px;
+        }
+
+        .status {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 10px;
+            min-height: 1.2em;
+        }
+
+        /* Modal pengaturan */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.35);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-bg.show {
+            display: flex;
+        }
+
+        .modal {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 22px;
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .modal h2 {
+            margin: 0 0 6px;
+            font-size: 1.05rem;
+            color: var(--primary-dark);
+        }
+
+        .modal p.hint {
+            font-size: 0.82rem;
+            color: var(--muted);
+            margin: 0 0 14px;
+            line-height: 1.5;
+        }
+
+        .modal .actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 16px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Catatan Keuangan</h1>
+        <div class="controls">
+            <input type="month" id="bulan" aria-label="Pilih bulan">
+            <button class="btn btn-ghost" id="btnSettings">Pengaturan</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="cards">
+            <div class="card">
+                <div class="label">Pemasukan hari ini</div>
+                <div class="value" id="inHari">Rp 0</div>
+                <div class="sub" id="tglHari"></div>
+            </div>
+            <div class="card">
+                <div class="label">Pemasukan bulan ini</div>
+                <div class="value" id="inBulan">Rp 0</div>
+                <div class="sub" id="labelBulan"></div>
+            </div>
+            <div class="card expense">
+                <div class="label">Pengeluaran hari ini</div>
+                <div class="value" id="outHari">Rp 0</div>
+                <div class="sub" id="tglHari2"></div>
+            </div>
+            <div class="card expense">
+                <div class="label">Pengeluaran bulan ini</div>
+                <div class="value" id="outBulan">Rp 0</div>
+                <div class="sub" id="labelBulan2"></div>
+            </div>
+            <div class="card balance">
+                <div class="label">Sisa bulan ini</div>
+                <div class="value" id="saldo">Rp 0</div>
+                <div class="sub">Pemasukan dikurangi pengeluaran</div>
+            </div>
+        </section>
+
+        <section class="grid-2">
+            <div class="panel">
+                <h2>Tambah transaksi</h2>
+                <form id="formTrx">
+                    <div class="toggle">
+                        <label><input type="radio" name="jenis" value="Pemasukan"><span>Pemasukan</span></label>
+                        <label><input type="radio" name="jenis" value="Pengeluaran"
+                                checked><span>Pengeluaran</span></label>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="tanggal">Tanggal</label>
+                        <input type="date" id="tanggal" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="jumlah">Jumlah (Rp)</label>
+                        <input type="number" id="jumlah" min="1" step="1" placeholder="contoh: 25000" required>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="kategori">Kategori</label>
+                        <input type="text" id="kategori" list="daftarKategori" placeholder="contoh: Makan" required>
+                        <datalist id="daftarKategori">
+                            <option>Makan</option>
+                            <option>Transport</option>
+                            <option>Belanja</option>
+                            <option>Tagihan</option>
+                            <option>Hiburan</option>
+                            <option>Gaji</option>
+                            <option>Lainnya</option>
+                        </datalist>
+                    </div>
+                    <div class="field">
+                        <label class="lbl" for="keterangan">Keterangan (opsional)</label>
+                        <input type="text" id="keterangan" placeholder="catatan singkat">
+                    </div>
+                    <button type="submit" class="btn" style="width:100%">Simpan</button>
+                    <div class="status" id="statusForm"></div>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h2>Pemasukan vs pengeluaran (6 bulan terakhir)</h2>
+                <canvas id="grafik" height="220"></canvas>
+            </div>
+        </section>
+
+        <section class="panel">
+            <h2>Transaksi bulan ini</h2>
+            <div style="overflow-x:auto">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tanggal</th>
+                            <th>Jenis</th>
+                            <th>Kategori</th>
+                            <th>Keterangan</th>
+                            <th style="text-align:right">Jumlah</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelTrx"></tbody>
+                </table>
+            </div>
+            <div class="status" id="statusMuat"></div>
+        </section>
+    </main>
+
+    <!-- Modal pengaturan -->
+    <div class="modal-bg" id="modalSettings">
+        <div class="modal">
+            <h2>Pengaturan koneksi</h2>
+            <p class="hint">
+                Tempel URL Web App dari Google Apps Script dan token rahasia yang sama dengan yang ada di Code.gs.
+                Pengaturan ini hanya disimpan di browser ini.
+            </p>
+            <div class="field">
+                <label class="lbl" for="cfgUrl">URL Web App</label>
+                <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec">
+            </div>
+            <div class="field">
+                <label class="lbl" for="cfgToken">Token</label>
+                <input type="password" id="cfgToken" placeholder="token rahasia">
+            </div>
+            <div class="actions">
+                <button class="btn btn-ghost" id="btnBatal">Batal</button>
+                <button class="btn" id="btnSimpanCfg">Simpan & muat ulang</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rupiah = new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 });
+        const bulanNama = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+
+        let cfg = JSON.parse(localStorage.getItem('keuangan-cfg') || 'null');
+        let semuaData = [];
+        let chart = null;
+
+        const $ = (id) => document.getElementById(id);
+        const todayStr = () => new Date().toLocaleDateString('en-CA'); // format yyyy-mm-dd
+        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        // Panggilan ke Apps Script (memakai GET agar tidak perlu preflight CORS)
+        async function api(params) {
+            if (!cfg || !cfg.url) throw new Error('URL belum diatur di Pengaturan');
+            const url = new URL(cfg.url);
+            Object.entries({ ...params, token: cfg.token, _: Date.now() })
+                .forEach(([k, v]) => url.searchParams.set(k, v));
+            const res = await fetch(url.toString(), { cache: 'no-store' });
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Gagal');
+            return json;
+        }
+
+        function hitungTotal(list) {
+            return list.reduce((acc, t) => {
+                if (t.jenis === 'Pemasukan') acc.in += t.jumlah; else acc.out += t.jumlah;
+                return acc;
+            }, { in: 0, out: 0 });
+        }
+
+        function render() {
+            const bulan = $('bulan').value; // yyyy-mm
+            const hari = todayStr();
+
+            const trxBulan = semuaData.filter(t => t.tanggal.startsWith(bulan));
+            const trxHari = semuaData.filter(t => t.tanggal === hari);
+            const tb = hitungTotal(trxBulan);
+            const th = hitungTotal(trxHari);
+
+            $('inHari').textContent = rupiah.format(th.in);
+            $('outHari').textContent = rupiah.format(th.out);
+            $('inBulan').textContent = rupiah.format(tb.in);
+            $('outBulan').textContent = rupiah.format(tb.out);
+            $('saldo').textContent = rupiah.format(tb.in - tb.out);
+            $('tglHari').textContent = hari;
+            $('tglHari2').textContent = hari;
+            const [y, m] = bulan.split('-');
+            $('labelBulan').textContent = `${bulanNama[+m - 1]} ${y}`;
+            $('labelBulan2').textContent = `${bulanNama[+m - 1]} ${y}`;
+
+            // Tabel
+            const tbody = $('tabelTrx');
+            if (trxBulan.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty">Belum ada transaksi di bulan ini</td></tr>`;
+            } else {
+                tbody.innerHTML = [...trxBulan]
+                    .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+                    .map(t => `
+          <tr>
+            <td>${esc(t.tanggal)}</td>
+            <td><span class="tag ${t.jenis === 'Pemasukan' ? 'in' : 'out'}">${esc(t.jenis)}</span></td>
+            <td>${esc(t.kategori)}</td>
+            <td>${esc(t.keterangan)}</td>
+            <td class="num">${rupiah.format(t.jumlah)}</td>
+            <td><button class="btn btn-danger" data-row="${t.row}">Hapus</button></td>
+          </tr>`).join('');
+            }
+
+            renderChart(bulan);
+        }
+
+        function renderChart(bulanAkhir) {
+            const [y, m] = bulanAkhir.split('-').map(Number);
+            const labels = [], dataIn = [], dataOut = [];
+            for (let i = 5; i >= 0; i--) {
+                const d = new Date(y, m - 1 - i, 1);
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                labels.push(bulanNama[d.getMonth()]);
+                const t = hitungTotal(semuaData.filter(x => x.tanggal.startsWith(key)));
+                dataIn.push(t.in);
+                dataOut.push(t.out);
+            }
+            if (chart) chart.destroy();
+            chart = new Chart($('grafik'), {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [
+                        { label: 'Pemasukan', data: dataIn, backgroundColor: '#22c55e', borderRadius: 6 },
+                        { label: 'Pengeluaran', data: dataOut, backgroundColor: '#f87171', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { position: 'bottom' } },
+                    scales: { y: { beginAtZero: true, ticks: { callback: v => 'Rp ' + Number(v).toLocaleString('id-ID') } } }
+                }
+            });
+        }
+
+        async function muatData() {
+            $('statusMuat').textContent = 'Memuat data...';
+            try {
+                const res = await api({ action: 'list' });
+                semuaData = res.data;
+                $('statusMuat').textContent = `Terakhir dimuat: ${new Date().toLocaleTimeString('id-ID')}`;
+                render();
+            } catch (err) {
+                $('statusMuat').textContent = 'Gagal memuat: ' + err.message;
+            }
+        }
+
+        $('formTrx').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = e.target.querySelector('button[type=submit]');
+            const jenis = document.querySelector('input[name=jenis]:checked').value;
+            const params = {
+                action: 'add',
+                tanggal: $('tanggal').value,
+                jenis,
+                kategori: $('kategori').value.trim(),
+                keterangan: $('keterangan').value.trim(),
+                jumlah: $('jumlah').value
+            };
+            btn.disabled = true;
+            $('statusForm').textContent = 'Menyimpan...';
+            try {
+                await api(params);
+                $('statusForm').textContent = 'Tersimpan ✓';
+                $('jumlah').value = '';
+                $('keterangan').value = '';
+                await muatData();
+            } catch (err) {
+                $('statusForm').textContent = 'Gagal: ' + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        $('tabelTrx').addEventListener('click', async (e) => {
+            const btn = e.target.closest('button[data-row]');
+            if (!btn) return;
+            if (!confirm('Hapus transaksi ini dari spreadsheet?')) return;
+            try {
+                await api({ action: 'delete', row: btn.dataset.row });
+                await muatData();
+            } catch (err) {
+                alert('Gagal menghapus: ' + err.message);
+            }
+        });
+
+        // Pengaturan
+        function bukaSettings(show = true) {
+            $('cfgUrl').value = cfg?.url || '';
+            $('cfgToken').value = cfg?.token || '';
+            $('modalSettings').classList.toggle('show', show);
+        }
+        $('btnSettings').addEventListener('click', () => bukaSettings(true));
+        $('btnBatal').addEventListener('click', () => bukaSettings(false));
+        $('btnSimpanCfg').addEventListener('click', () => {
+            cfg = { url: $('cfgUrl').value.trim(), token: $('cfgToken').value.trim() };
+            localStorage.setItem('keuangan-cfg', JSON.stringify(cfg));
+            bukaSettings(false);
+            muatData();
+        });
+
+        // Inisialisasi
+        $('bulan').value = todayStr().slice(0, 7);
+        $('tanggal').value = todayStr();
+        $('bulan').addEventListener('change', render);
+
+        if (!cfg || !cfg.url) {
+            bukaSettings(true);
+        } else {
+            muatData();
+        }
+    </script>
+</body>
+
+</html>
