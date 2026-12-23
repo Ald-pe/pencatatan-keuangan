@@ -326,6 +326,132 @@
             justify-content: flex-end;
             margin-top: 16px;
         }
+
+        /* ===== Responsif ===== */
+        img,
+        canvas {
+            max-width: 100%;
+        }
+
+        .controls input[type="month"] {
+            width: auto;
+        }
+
+        tr:has(td.empty) {
+            border: none;
+            padding: 0;
+        }
+
+        @media (max-width: 640px) {
+            header {
+                padding: 12px 16px;
+            }
+
+            header h1 {
+                font-size: 1.1rem;
+            }
+
+            .controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .controls input[type="month"] {
+                flex: 1;
+                min-width: 0;
+            }
+
+            main {
+                padding: 16px;
+            }
+
+            .cards {
+                grid-template-columns: 1fr 1fr;
+                gap: 10px;
+            }
+
+            .card {
+                padding: 12px;
+            }
+
+            .card .label {
+                font-size: 0.7rem;
+            }
+
+            .card .value {
+                font-size: 1.05rem;
+                word-break: break-word;
+            }
+
+            .card .sub {
+                font-size: 0.72rem;
+            }
+
+            .panel {
+                padding: 14px;
+            }
+
+            .btn {
+                padding: 10px 14px;
+            }
+
+            /* Tabel berubah menjadi daftar kartu */
+            thead {
+                display: none;
+            }
+
+            table,
+            tbody,
+            tr,
+            td {
+                display: block;
+                width: 100%;
+            }
+
+            tr {
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 10px 12px;
+                margin-bottom: 10px;
+            }
+
+            td {
+                border: none;
+                padding: 3px 0;
+                text-align: left;
+            }
+
+            td.num {
+                font-weight: 600;
+            }
+
+            td[data-label]::before {
+                content: attr(data-label);
+                display: inline-block;
+                width: 90px;
+                color: var(--muted);
+                font-size: 0.8rem;
+            }
+
+            td.aksi {
+                padding-top: 8px;
+            }
+
+            td.aksi .btn-danger {
+                width: 100%;
+                padding: 8px;
+            }
+
+            .modal {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 380px) {
+            .cards {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -516,14 +642,14 @@
                 tbody.innerHTML = [...trxBulan]
                     .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
                     .map(t => `
-          <tr>
-            <td>${esc(t.tanggal)}</td>
-            <td><span class="tag ${t.jenis === 'Pemasukan' ? 'in' : 'out'}">${esc(t.jenis)}</span></td>
-            <td>${esc(t.kategori)}</td>
-            <td>${esc(t.keterangan)}</td>
-            <td class="num">${rupiah.format(t.jumlah)}</td>
-            <td><button class="btn btn-danger" data-row="${t.row}">Hapus</button></td>
-          </tr>`).join('');
+                    <tr>
+                        <td data-label="Tanggal">${esc(t.tanggal)}</td>
+                        <td data-label="Jenis"><span class="tag ${t.jenis === 'Pemasukan' ? 'in' : 'out'}">${esc(t.jenis)}</span></td>
+                        <td data-label="Kategori">${esc(t.kategori)}</td>
+                        <td data-label="Keterangan">${esc(t.keterangan)}</td>
+                        <td class="num" data-label="Jumlah">${rupiah.format(t.jumlah)}</td>
+                        <td class="aksi"><button class="btn btn-danger" data-row="${t.row}">Hapus</button></td>
+                    </tr>`).join('');
             }
 
             renderChart(bulan);
